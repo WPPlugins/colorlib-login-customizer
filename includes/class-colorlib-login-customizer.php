@@ -1,19 +1,10 @@
 <?php
-/**
- * Main plugin class for Colorlib Login Customizer.
- *
- * @package Colorlib_Login_Customizer
- */
-
 declare( strict_types=1 );
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/**
- * Core plugin class that bootstraps hooks, settings, and defaults.
- */
 class Colorlib_Login_Customizer {
 
 	/**
@@ -105,28 +96,34 @@ class Colorlib_Login_Customizer {
 		$this->base     = 'clc_';
 		$this->key_name = 'clc-options';
 
-		// Load plugin environment variables.
+		// Load plugin environment variables
 		$this->file       = $file;
 		$this->dir        = dirname( $this->file );
 		$this->assets_dir = trailingslashit( $this->dir ) . 'assets';
 		$this->assets_url = esc_url( trailingslashit( plugins_url( '/assets/', $this->file ) ) );
 
 		$this->script_suffix = defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ? '' : '.min';
-		// Remove this after Grunt.
+		// Remove this after Grunt
 		$this->script_suffix = '';
 
 		register_activation_hook( $this->file, array( $this, 'install' ) );
 
-		// Load customizer settings.
+		add_action( 'admin_init', array( $this, 'redirect_customizer' ) );
+
+		// Load customizer settings
 		add_action( 'customize_register', array( $this, 'load_customizer' ), 10, 1 );
 
 		add_filter( 'template_include', array( $this, 'change_template_if_necessary' ), 99 );
 
-		// Generate plugins css.
+		// Handle localisation
+		add_action( 'init', array( $this, 'load_localisation' ), 0 );
+
+		// Generate plugins css
 		add_action( 'init', array( $this, 'load_customizer_css' ) );
 
-		// Compatibility fix with All In One WP Security.
-		add_action( 'init', array( $this, 'clc_aio_wp_security_comp_fix' ) );
+		// Compatibility fix with All In One WP Security
+        add_action('init', array($this, 'clc_aio_wp_security_comp_fix'));
+
 	} // End __construct ()
 
 	/**
@@ -146,6 +143,35 @@ class Colorlib_Login_Customizer {
 	 */
 	public function load_customizer_css(): void {
 		new Colorlib_Login_Customizer_CSS_Customization();
+	}
+
+	/**
+	 * Hook to redirect the page for the Customizer.
+	 *
+	 * @return void
+	 */
+	public function redirect_customizer(): void {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce not required for page redirect.
+		if ( ! empty( $_GET['page'] ) && 'colorlib-login-customizer_settings' === sanitize_text_field( wp_unslash( $_GET['page'] ) ) ) {
+			$url = add_query_arg(
+				array(
+					'autofocus[panel]' => 'clc_main_panel',
+				),
+				admin_url( 'customize.php' )
+			);
+
+			wp_safe_redirect( $url );
+			exit;
+		}
+	}
+
+	/**
+	 * Load plugin localisation.
+	 *
+	 * @return void
+	 */
+	public function load_localisation(): void {
+		load_plugin_textdomain( 'colorlib-login-customizer', false, dirname( plugin_basename( $this->file ) ) . '/languages/' );
 	}
 
 	/**
@@ -196,7 +222,7 @@ class Colorlib_Login_Customizer {
 		if ( $options ) {
 			if ( isset( $options['templates'] ) && '01' === $options['templates'] ) {
 				$options['templates'] = 'default';
-				$options['columns']   = '2';
+				$options['columns']   = 2;
 			}
 
 			update_option( $this->key_name, $options );
@@ -216,15 +242,13 @@ class Colorlib_Login_Customizer {
 	/**
 	 * Change template to custom login template when in customizer preview.
 	 *
-	 * Untyped on purpose: another plugin's template_include filter may hand
-	 * over a non-string, and a strict signature would turn that into a fatal.
-	 *
-	 * @param mixed $template Current template path.
-	 * @return mixed Modified template path.
+	 * @param string $template Current template path.
+	 * @return string Modified template path.
 	 */
-	public function change_template_if_necessary( $template ) {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only preview check; no data is processed and it is gated by login + edit_theme_options capability below.
-		if ( is_customize_preview() && isset( $_GET['colorlib-login-customizer-customization'] ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	public function change_template_if_necessary( string $template ): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Customizer preview context.
+		if ( is_customize_preview()
+			&& isset( $_GET['colorlib-login-customizer-customization'] )
 			&& is_user_logged_in()
 			&& current_user_can( 'edit_theme_options' )
 		) {
@@ -244,116 +268,97 @@ class Colorlib_Login_Customizer {
 			/**
 			 * Templates
 			 */
-			'templates'                    => 'default',
+			'templates'                 => 'default',
 			/**
 			 * Layout
 			 */
-			'columns'                      => '1',
-			'columns-width'                => array(
+			'columns'                  => '1',
+			'columns-width'            => array(
 				'left'  => 6,
 				'right' => 6,
 			),
-			'form-column-align'            => '3',
-			'form-vertical-align'          => '2',
-			'form-horizontal-align'        => '2',
+			'form-column-align'        => '3',
+			'form-vertical-align'      => '2',
 			/**
 			 * Logo section
 			 */
-			'logo-settings'                => 'show-image-only',
-			'logo-url'                     => home_url( '/' ),
-			'logo-title'                   => 'Powered by WordPress',
-			'login-page-title'             => '',
-			'custom-logo'                  => '',
-			'logo-text-color'              => '#444',
-			'logo-text-size'               => '20',
-			'logo-text-color-hover'        => '#00a0d2',
-			'logo-width'                   => '',
-			'logo-height'                  => '',
+			'logo-settings'             => 'show-image-only',
+			'logo-url'                  => site_url(),
+			'custom-logo'               => '',
+			'logo-text-color'           => '#444',
+			'logo-text-size'            => '20',
+			'logo-text-color-hover'     => '#00a0d2',
+			'logo-width'                => '',
+			'logo-height'               => '',
 			/**
 			 * Background section
 			 */
-			'custom-background'            => '',
-			'custom-background-link'       => '',
-			'custom-background-form'       => '',
-			'custom-background-color'      => '',
-			'custom-background-color-form' => '',
-			'background-blur'              => 0,
-			'background-brightness'        => 100,
+			'custom-background'             => '',
+			'custom-background-link'        => '',
+			'custom-background-form'        => '',
+			'custom-background-color'       => '',
+			'custom-background-color-form'  => '',
 			/**
 			 * Form section
 			 */
-			'form-width'                   => '',
-			'form-height'                  => '',
-			'form-background-image'        => '',
-			'form-background-color'        => '#fff',
-			'form-padding'                 => '',
-			'form-border'                  => '',
-			'form-border-radius'           => '',
-			'form-shadow'                  => '',
-			'form-field-width'             => '',
-			'form-field-margin'            => '',
-			'form-field-border-radius'     => 'unset',
-			'form-field-border'            => '1px solid #ddd',
-			'form-field-background'        => '',
-			'form-field-color'             => '',
-			'username-label'               => 'Username or Email Address',
-			'password-label'               => 'Password',
-			'rememberme-label'             => 'Remember Me',
-			'lost-password-text'           => 'Lost your password?',
-			'back-to-text'                 => '&larr; Back to %s',
-			'register-link-label'          => 'Register',
+			'form-width'                => '',
+			'form-height'               => '',
+			'form-background-image'     => '',
+			'form-background-color'     => '#fff',
+			'form-padding'              => '',
+			'form-border'               => '',
+			'form-border-radius'        => '',
+			'form-shadow'               => '',
+			'form-field-width'          => '',
+			'form-field-margin'         => '',
+			'form-field-border-radius'  => 'unset',
+			'form-field-border'         => '1px solid #ddd',
+			'form-field-background'     => '',
+			'form-field-color'          => '',
+			'username-label'            => 'Username or Email Address',
+			'password-label'            => 'Password',
+			'rememberme-label'          => 'Remember Me',
+			'lost-password-text'        => 'Lost your password?',
+			'back-to-text'              => '&larr; Back to %s',
+			'register-link-label'       => 'Register',
 
-			'login-label'                  => 'Log In',
-			'form-label-color'             => '',
-			'hide-extra-links'             => false,
+			'login-label'               => 'Log In',
+			'form-label-color'          => '',
+			'hide-extra-links'          => false,
+            /**
+             * Registration section
+             */
+            'register-username-label'     => 'Username',
+			'register-email-label'        => 'Email',
+			'register-button-label'       => 'Register',
+			'register-confirmation-email' => 'Registration confirmation will be emailed to you.',
+			'login-link-label'            => 'Log in',
 			/**
-			 * Registration section
-			 */
-			'register-username-label'      => 'Username',
-			'register-email-label'         => 'Email',
-			'register-button-label'        => 'Register',
-			'register-confirmation-email'  => 'Registration confirmation will be emailed to you.',
-			'login-link-label'             => 'Log in',
-			/**
-			 * Lost Password
-			 */
-			'lostpassword-username-label'  => 'Username or Email Address',
-			'lostpassword-button-label'    => 'Get New Password',
+             * Lost Password
+             */
+			'lostpassword-username-label' => 'Username or Email Address',
+			'lostpassword-button-label'   => 'Get New Password',
 			/**
 			 * Others section ( misc )
 			 */
-			'button-background'            => '',
-			'button-background-hover'      => '',
-			'button-border-color'          => '',
-			'button-border-color-hover'    => '',
-			'button-shadow'                => '',
-			'button-text-shadow'           => '',
-			'button-color'                 => '',
-			'button-width'                 => '',
-			'link-color'                   => '',
-			'link-color-hover'             => '',
-			'hide-rememberme'              => false,
-			/**
-			 * Footer & Links section
-			 */
-			'above-form-text'              => '',
-			'footer-text'                  => '',
-			'footer-link-1-text'           => '',
-			'footer-link-1-url'            => '',
-			'footer-link-2-text'           => '',
-			'footer-link-2-url'            => '',
-			'footer-link-3-text'           => '',
-			'footer-link-3-url'            => '',
-			'hide-privacy-link'            => false,
-			'hide-language-switcher'       => false,
+			'button-background'         => '',
+			'button-background-hover'   => '',
+			'button-border-color'       => '',
+			'button-border-color-hover' => '',
+			'button-shadow'             => '',
+			'button-text-shadow'        => '',
+			'button-color'              => '',
+			'link-color'                => '',
+			'link-color-hover'          => '',
+			'hide-rememberme'           => false,
 			/**
 			 * Custom CSS
 			 */
-			'custom-css'                   => '',
+			'custom-css'                => '',
 			/**
 			 * Reset value is not dynamic
 			 */
-			'initial'                      => 'initial',
+			'initial'                   => 'initial',
 		);
 	}
 
@@ -385,14 +390,11 @@ class Colorlib_Login_Customizer {
 	/**
 	 * Filter options aio_wp_security_configs.
 	 *
-	 * @param mixed $option Options array.
-	 * @return mixed Filtered options.
+	 * @param array<string, mixed> $option Options array.
+	 * @return array<string, mixed> Filtered options.
 	 */
-	public function clc_aio_wp_security_filter_options( $option ) {
-		if ( is_array( $option ) ) {
-			unset( $option['aiowps_enable_rename_login_page'] );
-		}
-
+	public function clc_aio_wp_security_filter_options( array $option ): array {
+		unset( $option['aiowps_enable_rename_login_page'] );
 		return $option;
 	}
 }

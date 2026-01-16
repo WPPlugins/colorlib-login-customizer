@@ -1,10 +1,11 @@
 <?php
 /**
  * Plugin Name: Colorlib Login Customizer
- * Version: 2.3.2
+ * Version: 2.1.0
  * Description: Colorlib Login Customizer is an awesome and intuitive plugin that helps you personalize your login form directly from the Customizer. The plugin fully supports the Live Customizer feature and you can see all the changes in real time and edit them.
  * Author: Colorlib
  * Author URI: https://colorlib.com/
+ * Tested up to: 6.9
  * Requires at least: 6.0
  * License: GPLv3 or later
  * License URI: http://www.gnu.org/licenses/gpl-3.0.html
@@ -12,9 +13,7 @@
  * Text Domain: colorlib-login-customizer
  * Domain Path: /languages
  *
- * @package Colorlib_Login_Customizer
- *
- * Copyright 2018-2026 Colorlib support@colorlib.com
+ * Copyright 2018-2025 Colorlib support@colorlib.com
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 3, as
@@ -34,16 +33,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/*
- * NOTE: this bootstrap file must stay parseable by old PHP.
- *
- * PHP parses a whole file before running any of it, so any syntax newer than
- * the versions we want to warn about (return types, nullable types,
- * strict_types, ...) turns the notice below into a parse error — a white screen
- * instead of an explanation. Keep modern syntax in includes/, which is only
- * required after the check passes.
- */
-
 // PHP version check.
 if ( version_compare( PHP_VERSION, '8.0.0', '<' ) ) {
 	add_action( 'admin_notices', 'clc_php_version_notice' );
@@ -55,7 +44,7 @@ if ( version_compare( PHP_VERSION, '8.0.0', '<' ) ) {
  *
  * @return void
  */
-function clc_php_version_notice() {
+function clc_php_version_notice(): void {
 	?>
 	<div class="error">
 		<p>
@@ -72,7 +61,7 @@ function clc_php_version_notice() {
 	<?php
 }
 
-define( 'COLORLIB_LOGIN_CUSTOMIZER_VERSION', '2.3.2' );
+define( 'COLORLIB_LOGIN_CUSTOMIZER_VERSION', '2.1.0' );
 define( 'COLORLIB_LOGIN_CUSTOMIZER_BASE', plugin_dir_path( __FILE__ ) );
 define( 'COLORLIB_LOGIN_CUSTOMIZER_URL', plugin_dir_url( __FILE__ ) );
 
@@ -87,7 +76,7 @@ require_once 'includes/class-colorlib-login-customizer-sanitization.php';
  * @since  1.0.0
  * @return object Colorlib_Login_Customizer
  */
-function colorlib_login_customizer() {
+function colorlib_login_customizer(): Colorlib_Login_Customizer {
 	$instance = Colorlib_Login_Customizer::instance( __FILE__, COLORLIB_LOGIN_CUSTOMIZER_VERSION );
 
 	if ( is_null( $instance->settings ) ) {
@@ -97,19 +86,12 @@ function colorlib_login_customizer() {
 	return $instance;
 }
 
-/**
- * Initialise the admin review-request notice handler.
- *
- * @return void
- */
-function clc_check_for_review() {
+function clc_check_for_review(): void {
 	require_once COLORLIB_LOGIN_CUSTOMIZER_BASE . 'includes/class-colorlib-login-customizer-review.php';
 
-	CLC_Review::get_instance(
-		array(
-			'slug' => 'colorlib-login-customizer',
-		)
-	);
+	CLC_Review::get_instance( array(
+		'slug' => 'colorlib-login-customizer',
+	) );
 }
 
 add_action( 'admin_init', 'clc_check_for_review' );

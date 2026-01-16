@@ -2,11 +2,11 @@
 Contributors: silkalns
 Tags: login customizer, custom login page, login page, login form, white label login
 Requires at least: 6.0
-Tested up to: 7.2
-Stable tag: 2.3.2
+Tested up to: 6.9
+Stable tag: 2.1.0
 Requires PHP: 8.0
-License: GPLv3 or later
-License URI: https://www.gnu.org/licenses/gpl-3.0.html
+License: GPLv2 or later
+License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
 Customize your WordPress login page with live preview. Change logo, background, colors, and form styling without coding.
 
@@ -180,94 +180,7 @@ For support, please visit the [WordPress.org support forum](https://wordpress.or
 3. Form styling options
 4. Template selection
 
-== Upgrade Notice ==
-
-= 2.3.2 =
-Compatibility release for WordPress 7.2 and PHP 8.6. Also stops a deprecation notice that the Customizer preview logged under block themes.
-
-= 2.3.1 =
-Fixes the login page's form-column colour, login labels leaking onto other plugins' fields, a fatal error with corrupt column settings, and settings import. Adds keyboard and screen-reader improvements, a live background preview and lighter images.
-
-= 2.3.0 =
-Security and correctness release. Custom-CSS sanitization is hardened (dangerous directives could previously be smuggled through by nesting them), the review-notice AJAX handler now checks capabilities, and several login-page texts no longer render double-escaped. Also fixes the "Back to site text" setting, which had silently stopped working on WordPress 5.7 and later. Recommended for all users.
-
 == Changelog ==
-
-= 2.3.2 =
-* Compatibility: Tested up to WordPress 7.2 and PHP 8.6.
-* Fix: The Customizer's login preview no longer logs a "the_block_template_skip_link is deprecated" notice on every load when a block theme is active.
-
-= 2.3.1 =
-* Fix: Custom login labels no longer replace other plugins' texts. The plugin swapped any "Password", "Email", "Username", "Register" or "Log in" string on the login page, including those of two-factor, CAPTCHA and WooCommerce fields; it now only changes WordPress's own.
-* Fix: "Form Column background color" now works in two-column layouts. A more specific rule painted the form column with the page background colour, so the setting was ignored whenever a page colour was set (Template 08's white form column showed up yellow).
-* Fix: A corrupt or legacy column-width value no longer causes a fatal error on the login page.
-* Fix: Sites migrated from 1.x with a two-column layout get the correct layout class again (the column count was compared as a string but stored as a number).
-* Fix: The Customizer preview now uses exactly the same CSS rules as the login page, so what you see is what you get: widths with units such as 100% no longer break in the preview, and the "logo and text" mode updates live.
-* Fix: Importing settings no longer empties text labels that contain a semicolon, no longer accepts arrays for regular settings, validates layout and logo choices and image URLs, and works on Windows servers (the upload path was being stripped of its backslashes).
-* Fix: The template picker now remembers and highlights the selected template.
-* Fix: Removed a PHP "Array to string conversion" warning logged on every Customizer load once column widths had been saved.
-* Fix: Registration text settings are hidden when registration is disabled, including on sites where the option is stored empty.
-* Fix: The review request no longer comes back every 30 days. Its install date was kept in a transient that expired and restarted the countdown; "No, not good enough" is now final, and the notice only appears on the Dashboard, Plugins screen and this plugin's page.
-* Fix: Leaving the Login Customizer panel returns the preview to the page you were on, and the preview uses your site address rather than the WordPress install address (sites with WordPress in a subdirectory).
-* Usability: "Start Customizing!" opens the Customizer directly on the Login Customizer panel.
-* Usability: Background blur and brightness now update live instead of reloading the preview on every slider step.
-* Usability: An empty button label keeps WordPress's default text instead of rendering a blank button, and the Customizer says so.
-* Usability: The default logo title follows the site language instead of always showing the English "Powered by WordPress".
-* Accessibility: Emptied field labels stay available to screen readers. Keyboard focus is visible on the login form again, the template picker can be used with a keyboard, and the layout buttons, column-width arrows and background link have accessible names.
-* Performance: Template backgrounds and thumbnails are 45% smaller (1.6 MB to 0.9 MB); the Template 01 background a visitor downloads went from 964 KB to 452 KB.
-* Performance: One gettext filter replaces up to twelve, the "logo and text" and column rules are only printed when used, and the review notice no longer costs two uncached database queries on every admin page.
-* Compatibility: Tested up to WordPress 7.1. Translations are loaded by WordPress automatically; the redundant load_plugin_textdomain() call was removed.
-* Housekeeping: The autoloader only handles this plugin's classes and no longer leaves an `$autoloader` global behind; the preview template's variables are prefixed so they cannot overwrite core globals such as `$user_login`.
-
-= 2.3.0 =
-* Security: Hardened custom-CSS sanitization. Dangerous directives (@import, javascript:, expression(), behavior:, -moz-binding:, data: URIs) were previously stripped in a single pass, so a nested payload could reassemble itself into a working token. Filtering now repeats until the value stops changing.
-* Security: The review-notice AJAX handler now performs a capability check, and its dismissal is stored per user instead of in a shared site-wide option.
-* Security: Added direct-access guards to the files that were missing them.
-* Security: CSS values are now escaped with a CSS-aware filter at print time instead of esc_attr(), which offered no protection inside a <style> element while corrupting quoted values such as font stacks.
-* Security: Login page title is filtered through kses, closing a possible breakout via the unescaped <title> element.
-* Fix: The "Hide privacy policy link" option no longer registers its filter on every request, so it can no longer affect the privacy policy link on the front end.
-* Fix: Corrected double-escaped login text. Labels that WordPress already escapes (Log In, Register and Get New Password buttons, Remember Me) were escaped a second time, so an ampersand or apostrophe rendered as &amp; or &#039;.
-* Fix: The "Back to site text" setting works again. WordPress 5.7 renamed the underlying string from "Back to %s" to "Go to %s"; both are now matched.
-* Fix: Uninstall now removes the options and transients the plugin actually creates (including the admin menu location preference), no longer iterates every user on the site, and no longer flushes the entire object cache.
-* New: Modern CSS support in colour and dimension fields — hsl(), 4- and 8-digit hex, space-separated rgb(0 0 0 / 50%), var(), color-mix(), calc(), clamp(), min(), max() and the dvh/svh/lvh/ch viewport units.
-* Performance: The static base stylesheet is now a real, browser-cacheable file instead of being inlined on every login page view.
-* Performance: Settings and the selector map are only loaded on the login page and in the Customizer preview, rather than on every front-end, admin and AJAX request.
-* Performance: Removed ~1,250 lines of unused code (the jQuery minicolors library and four superseded Customizer controls) and their orphaned stylesheets.
-* Fix: The "requires PHP 8.0" notice can now actually appear. The bootstrap file used PHP 7.1+ return types, and PHP parses a whole file before running it, so on an older PHP the plugin died with a parse error instead of explaining itself.
-* i18n: The Customizer preview now reuses WordPress core's own translations for the login form labels it copies from wp-login.php, so the preview matches the real login page in every locale instead of depending on those core strings being re-translated into this plugin.
-* Housekeeping: Removed two unused images (three-column.png, four-column.png).
-* Fix: The two-column "form above" and "form below" layouts no longer force a horizontal scrollbar. Running the flex container in column direction while it still inherited flex-wrap made it start a second column once the two rows were taller than the viewport, doubling the page width.
-* Fix: Removed a JavaScript error ("_customizePartialRefreshExports is not defined") from the Customizer preview. The preview template mirrors wp-login.php and never runs wp_head(), so WordPress never printed the selective-refresh data its own script expects.
-* Fix: Restored the "Logo Title", "Login Page Title" and "Form Horizontal Alignment" settings to the defaults list — without an entry there they were silently discarded when importing a settings file.
-* Dev: Added a PHPUnit suite covering the sanitization layer and the generated login stylesheet, and replaced Travis CI with GitHub Actions running PHP 8.0 through 8.5.
-
-= 2.2.1 =
-* Fix: The plugin settings page (with the new export/import, reset and menu-location tools) is now reachable instead of redirecting straight to the Customizer
-* Fix: Custom text above the form and the custom footer links/text are no longer hidden behind the background when a custom background image or color is set
-
-= 2.2.0 =
-* New: "Footer & Links" section — add custom text above the login form and a custom footer below it, add up to 3 custom footer links (Imprint, Privacy, Terms, etc.), and toggles to hide the privacy policy link and the language switcher
-* New: Export and import your settings as a JSON file, plus a one-click "Reset to defaults"
-* New: Choose where the plugin's admin menu appears — top level, under Settings, or under Appearance
-* New: Login button width control
-* New: Background blur and brightness controls
-* Enhancement: The login form height is now responsive and grows with its content, and supports "auto"
-* Fix: CSS dimension values that already include a unit or keyword (such as 100% or auto) are no longer corrupted
-
-= 2.1.2 =
-* Fix: Custom logo is no longer lost when switching between templates in the Customizer (#172)
-* Fix: Large logos now stay centered on desktop instead of shifting off-center when wider than the form (#70)
-* Fix: The login page language switcher now appears centered below the form instead of beside it (#173)
-
-= 2.1.1 =
-* Security: Hardened output escaping across the login page, the admin review notice, and the settings page (esc_url, esc_attr, esc_html, esc_js, wp_kses_post)
-* Fix: Corrected legacy logo-settings migration so older installs that used a text logo upgrade to the correct logo display mode
-* Enhancement: Plugin styles and scripts are now versioned by the plugin version for reliable cache-busting after updates
-* Compatibility: Verified and tested with PHP 8.5
-* Compatibility: Tested up to WordPress 7.0
-* Code: Brought the codebase to full WordPress Coding Standards (WPCS 3.3) compliance — phpcs reports zero errors and warnings
-* Code: Added documentation blocks throughout and switched to timezone-safe date handling in the review notice
-* Code: Added PHP 8.4 and 8.5 to the CI test matrix
 
 = 2.1.0 =
 * New: Added 5 new professionally designed login page templates:
