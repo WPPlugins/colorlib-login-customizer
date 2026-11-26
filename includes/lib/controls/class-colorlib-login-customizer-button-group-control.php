@@ -1,10 +1,18 @@
 <?php
+/**
+ * Button group control for the Customizer.
+ *
+ * @package Colorlib_Login_Customizer
+ */
+
+declare( strict_types=1 );
+
 if ( ! defined( 'WPINC' ) ) {
 	die;
 }
 
 /**
- * Class Colorlib_Login_Customizer_Button_Group_Control
+ * Renders a group of buttons as a single radio-style control.
  */
 class Colorlib_Login_Customizer_Button_Group_Control extends WP_Customize_Control {
 	/**
@@ -17,28 +25,18 @@ class Colorlib_Login_Customizer_Button_Group_Control extends WP_Customize_Contro
 	public $type = 'clc-button-group';
 
 	/**
+	 * The default value for the control.
+	 *
 	 * @var string
 	 */
 	public $default = '';
 
 	/**
+	 * The list of button choices.
+	 *
 	 * @var array
 	 */
 	public $choices = array();
-
-	/**
-	 * Colorlib_Login_Customizer_Button_Group_Control constructor.
-	 *
-	 * @since 1.1.0
-	 *
-	 * @param WP_Customize_Manager $manager
-	 * @param string               $id
-	 * @param array                $args
-	 */
-	public function __construct( WP_Customize_Manager $manager, $id, array $args = array() ) {
-		parent::__construct( $manager, $id, $args );
-		$manager->register_control_type( 'Colorlib_Login_Customizer_Button_Group_Control' );
-	}
 
 	/**
 	 * Add custom parameters to pass to the JS via JSON.
@@ -54,13 +52,37 @@ class Colorlib_Login_Customizer_Button_Group_Control extends WP_Customize_Contro
 		$json['default']   = $this->default;
 		$json['choices']   = $this->choices;
 		$json['groupType'] = $this->set_group_type();
-
-		$this->json['inputAttrs'] = '';
-		foreach ( $this->input_attrs as $attr => $value ) {
-			$this->json['inputAttrs'] .= $attr . '="' . esc_attr( $value ) . '" ';
-		}
+		$json['labels']    = $this->choice_labels();
 
 		return $json;
+	}
+
+	/**
+	 * Accessible names for the image-only buttons, keyed like the choices.
+	 *
+	 * @return array<string|int, string>
+	 */
+	public function choice_labels() {
+		$names = array(
+			'left'   => __( 'Left', 'colorlib-login-customizer' ),
+			'right'  => __( 'Right', 'colorlib-login-customizer' ),
+			'top'    => __( 'Top', 'colorlib-login-customizer' ),
+			'bottom' => __( 'Bottom', 'colorlib-login-customizer' ),
+			'middle' => __( 'Middle', 'colorlib-login-customizer' ),
+		);
+
+		$labels = array();
+
+		foreach ( array_keys( $this->choices ) as $key ) {
+			if ( isset( $names[ $key ] ) ) {
+				$labels[ $key ] = $names[ $key ];
+			} else {
+				/* translators: %d: number of columns. */
+				$labels[ $key ] = sprintf( _n( '%d column', '%d columns', (int) $key, 'colorlib-login-customizer' ), (int) $key );
+			}
+		}
+
+		return $labels;
 	}
 
 	/**
@@ -75,14 +97,25 @@ class Colorlib_Login_Customizer_Button_Group_Control extends WP_Customize_Contro
 			4 => 'four',
 		);
 
-		return $arr[ count( $this->choices ) ];
+		return $arr[ count( $this->choices ) ] ?? 'four';
 	}
+
+	/**
+	 * Don't render the content via PHP: the JS template below replaces it.
+	 *
+	 * Without this override core's default markup was built (and discarded)
+	 * for every instance, and for the column widths it called esc_attr() on
+	 * the array value, logging "Array to string conversion".
+	 *
+	 * @return void
+	 */
+	public function render_content() {}
 
 	/**
 	 * Display the control's content
 	 */
 	public function content_template() {
-		//@formatter:off ?>
+		// @formatter:off ?>
 		<div class="colorlib-login-customizer-control-container">
 			<label>
 				<span class="customize-control-title">
@@ -99,19 +132,20 @@ class Colorlib_Login_Customizer_Button_Group_Control extends WP_Customize_Contro
 			<div class="colorlib-login-customizer-control-set">
 				<div class="colorlib-login-customizer-control-group colorlib-login-customizer-group-{{ data.groupType }}">
 					<# for( var i in data.choices ) { #>
-						<a href="#" data-value="{{ data.choices[i].value }}" <# if( data.value == data.choices[i].value ) { #> class="active" <# } #> >
+						<a href="#" role="button" data-value="{{ data.choices[i].value }}" aria-label="{{ data.labels[i] }}" <# if( data.value == data.choices[i].value ) { #> class="active" aria-pressed="true" <# } else { #> aria-pressed="false" <# } #> >
 							<# if( ! _.isUndefined( data.choices[i].icon ) ) { #>
-								<i class="dashicons {{ data.choices[i].icon }}"/>
+								<i class="dashicons {{ data.choices[i].icon }}" aria-hidden="true"></i>
 							<# } #>
 
 							<# if( ! _.isUndefined( data.choices[i].png ) ) { #>
-								<img src="{{ data.choices[i].png }}" />
+								<img src="{{ data.choices[i].png }}" alt="" />
 							<# } #>
 						</a>
 					<# } #>
 				</div>
 			</div>
 		</div>
-	<?php //@formatter: on
+		<?php
+		// @formatter: on
 	}
 }
